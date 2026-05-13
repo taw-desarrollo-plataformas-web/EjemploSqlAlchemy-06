@@ -1,0 +1,81 @@
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+
+# se importa la clase(s) del
+# archivo genera_tablas
+from genera_tablas import Ciudad, Club, Jugador, Logro
+
+# se importa información del archivo configuracion
+from configuracion import cadena_base_datos
+# se genera enlace al gestor de base de
+# datos
+# para el ejemplo se usa la base de datos
+# sqlite
+engine = create_engine(cadena_base_datos)
+
+Session = sessionmaker(bind=engine)
+session = Session()
+
+def obtener_ciudad(n):
+    ciudad = session.query(Ciudad).filter(Ciudad.nombre==n).first()
+    if not ciudad:
+        ciudad = session.query(Ciudad).filter(Ciudad.nombre=="Loja").first()
+    return ciudad
+
+# se crea un objetos de tipo Club
+club1 = Club(nombre="Barcelona", deporte="Fútbol", \
+        fundacion=1920, ciudad=obtener_ciudad("Loja"))
+
+club2 = Club(nombre="Emelec", deporte="Fútbol", \
+        fundacion=1930, ciudad=obtener_ciudad("Quito"))
+
+club3 = Club(nombre="Liga de Quito", deporte="Fútbol", \
+        fundacion=1940, ciudad=obtener_ciudad("Machala"))
+
+session.add(club1)
+session.add(club2)
+session.add(club3)
+session.commit()
+
+# Se crean objeto de tipo Jugador
+#
+jugador1 = Jugador(nombre ="Damian Diaz", dorsal=10, posicion="mediocampo", \
+        club=club1, ciudad=obtener_ciudad("Cuenca"))
+jugador2 = Jugador(nombre ="Matias Oyola", dorsal=18, posicion="mediocampo", \
+        club=club1, ciudad=obtener_ciudad("Cuenca"))
+jugador3 = Jugador(nombre ="Dario Aymar", dorsal=2, posicion="defensa", \
+        club=club1, ciudad=obtener_ciudad("Loja"))
+
+
+jugador4 = Jugador(nombre ="Oscar Bagui", dorsal=6, posicion="defensa", \
+        club=club2, ciudad=obtener_ciudad("Loja"))
+jugador5 = Jugador(nombre ="Romario Caicedo", dorsal=11, posicion="mediocampo", \
+        club=club2, ciudad=obtener_ciudad("Cuenca"))
+
+
+jugador6 = Jugador(nombre ="Adrián Gabbarini", dorsal=1, posicion="arquero", \
+        club=club3, ciudad=obtener_ciudad("Cuenca"))
+jugador7 = Jugador(nombre ="Cristian Martinez", dorsal=9, posicion="delantero", \
+        club=club3, ciudad=obtener_ciudad("Loja"))
+
+
+
+session.add(jugador1)
+session.add(jugador2)
+session.add(jugador3)
+session.add(jugador4)
+session.add(jugador5)
+session.add(jugador6)
+
+session.commit()
+
+
+logro1 = Logro(descripcion="Campeón LigaPro 2012", anio=2012, jugador=jugador1)
+logro2 = Logro(descripcion="Campeón LigaPro 2020", anio=2020, jugador=jugador2)
+session.add(logro1)
+session.add(logro2)
+
+# se confirma las transacciones
+session.commit()
+
+print("Fin")
